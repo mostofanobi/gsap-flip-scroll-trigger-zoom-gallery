@@ -1,65 +1,104 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Flip } from "gsap/Flip";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, Flip, useGSAP);
+
+const images = [
+  "./images/1.jpg",
+  "./images/2.jpg",
+  "./images/3.jpg",
+  "./images/4.jpg",
+  "./images/5.jpg",
+  "./images/6.jpg",
+  "./images/7.jpg",
+  "./images/8.jpg",
+  "./images/9.jpg",
+];
+
+export default function GalleryZoom() {
+  const containerRef = useRef(null);
+  const galleryItemsRef = useRef([]);
+  const centerImgRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const galleryItems = galleryItemsRef.current.filter(Boolean);
+
+      galleryItems.forEach((el) => el.classList.add("flip"));
+
+      const elementsToFlip = centerImgRef.current
+        ? [...galleryItems, centerImgRef.current]
+        : galleryItems;
+
+      const state = Flip.getState(elementsToFlip, {
+        props: "borderRadius",
+      });
+
+      galleryItems.forEach((el) => el.classList.remove("flip"));
+
+      Flip.to(state, {
+        scale: true,
+        simple: true,
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "center center",
+          end: "+=300%",
+          scrub: true,
+          pin: true,
+        },
+      });
+    },
+    { scope: containerRef }
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <section className="h-[80vh] grid place-content-center">
+        <h1 className="text-6xl uppercase leading-normal">
+          Echoes <br /> of Time
+        </h1>
+      </section>
+
+      <section
+        ref={containerRef}
+        className="h-screen grid place-content-center overflow-hidden"
+      >
+        <div className="gallery grid justify-center content-center gap-[1vw] grid-cols-[repeat(3,auto)] grid-rows-[repeat(3,auto)] h-[110vh]">
+          {images.map((img, i) =>
+            i === 4 ? (
+              <div
+                key={i}
+                ref={(el) => (galleryItemsRef.current[i] = el)}
+                className="h-[33vh] w-[33vw] rounded-[1vw] overflow-hidden [&.flip]:w-screen [&.flip]:h-screen [&.flip]:rounded-none"
+              >
+                <div
+                  ref={centerImgRef}
+                  className="size-full bg-center bg-cover scale-200 [&_.flip]:scale-100"
+                  style={{ backgroundImage: `url(${img})` }}
+                />
+              </div>
+            ) : (
+              <div
+                key={i}
+                ref={(el) => (galleryItemsRef.current[i] = el)}
+                className="h-[33vh] w-[33vw] rounded-[1vw] bg-center bg-cover [&.flip]:w-screen [&.flip]:h-screen [&.flip]:rounded-none"
+                style={{ backgroundImage: `url(${img})` }}
+              />
+            )
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="h-screen grid place-content-center">
+        <h1 className="text-6xl uppercase leading-normal">
+          In Quiet <br /> Reverie
+        </h1>
+      </section>
+    </>
   );
 }
